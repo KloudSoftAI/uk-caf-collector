@@ -87,6 +87,6 @@ the digest.
 
 ## 5. Responsible disclosure
 
-Report vulnerabilities privately to **<YOUR_REAL_SECURITY_EMAIL>** (or open a
+Report vulnerabilities privately to **security@resilience-io.com** (or open a
 GitHub Security Advisory on this repository). Please do not open public
 issues for security findings. We aim to acknowledge within 72 hours.
