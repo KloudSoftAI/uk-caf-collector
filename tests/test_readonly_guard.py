@@ -40,6 +40,18 @@ def _violations_in_file(path: Path) -> list[str]:
     tree = ast.parse(source, filename=str(path))
     problems: list[str] = []
 
+    # Waivers are permitted ONLY inside mock.py — sample telemetry there
+    # legitimately *describes* dangerous grants as evidence data. Any
+    # `readonly-guard:allow` anywhere in azure.py / aws.py / gcp.py is an
+    # attempt to bypass the guard on real cloud code and is itself a violation.
+    if path.name != "mock.py" and "readonly-guard:allow" in source:
+        for i, line_text in enumerate(source.splitlines(), start=1):
+            if "readonly-guard:allow" in line_text:
+                problems.append(
+                    f"{path.name}:{i} waiver `readonly-guard:allow` is forbidden "
+                    f"outside providers/mock.py — real provider code must be genuinely read-only"
+                )
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             name = _attr_name(node.func)
@@ -52,12 +64,8 @@ def _violations_in_file(path: Path) -> list[str]:
     lines = source.splitlines()
     for match in WRITE_SCOPE_RE.finditer(source):
         line = source[: match.start()].count("\n") + 1
-        # nosec-style waiver: a line carrying `readonly-guard:allow` plus a
-        # justification is skipped — e.g. mock telemetry that *describes* a
-        # detected dangerous grant as evidence data. Waivers are diff-visible
-        # in review and must never appear on an actual scope request.
         if "readonly-guard:allow" in lines[line - 1]:
-            continue
+            continue  # only reachable in mock.py — forbidden elsewhere per above
         # allow the push endpoint comment/docs mentioning X-API-Key etc; only
         # flag when it is an actual SDK-ish invocation or OAuth write scope
         snippet = source[max(0, match.start() - 60):match.end() + 40].replace("\n", " ")

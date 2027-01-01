@@ -94,6 +94,11 @@ CHECK_MAPPINGS: dict[str, dict[str, list[str]]] = {
         "iso": ["A.8.5", "A.5.23"],
         "dspt": ["6.3.3"],
     },
+    "GCP_SCC_MONITORING": {
+        "caf": ["C1.d"],
+        "iso": ["A.8.16"],
+        "dspt": ["6.3.3"],
+    },
     # --- alert triage evidence (all providers' alert streams) ---
     "ALERT_TRIAGE_STREAM": {
         "caf": ["C1.d", "D2.a"],
